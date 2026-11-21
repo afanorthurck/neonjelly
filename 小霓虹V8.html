@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>小霓虹 | 维心亨 行有尚</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ===== 全局重置 & 变量 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-1: #1a0535;
+            --bg-2: #0d021a;
+            --card-bg: rgba(30, 10, 60, 0.85);
+            --card-border: rgba(200, 180, 240, 0.6);
+            --text-main: #e8dff5;
+            --text-dim: #b09cc8;
+            --accent: #8a5cf0;
+            --accent-glow: 0 0 25px #8a5cf0cc;
+            --btn-gradient: linear-gradient(145deg, #2d1150, #4a2080);
+            --input-bg: #180530;
+            --shadow-heavy: 0 30px 40px -15px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(200, 180, 240, 0.5);
+            --highlight: #00e5ff;
+            --shi-color: #ff70a0;
+            --ying-color: #ffaa5e;
+            --title-gradient: linear-gradient(145deg, #d0b0ff, #8a5cf0);
+            --tarot-card-bg: rgba(255, 255, 255, 0.06);
+            --upright-badge-bg: rgba(100, 255, 150, 0.2);
+            --upright-badge-color: #80ffaa;
+            --border-radius-card: 2rem;
+            --border-radius-sm: 1.2rem;
+        }
+
+        /* 修正粉蓝主题渐变顺序：蓝紫色 → 粉紫色 */
+        body.theme-pink-blue {
+            --bg-1: #0f1a2a;   /* 深蓝紫 */
+            --bg-2: #1a0f1f;   /* 深粉紫 */
+            --card-bg: rgba(20, 10, 30, 0.6);
+            --card-border: rgba(255, 120, 200, 0.5);
+            --text-main: #f0e6ff;
+            --text-dim: #b0b0e0;
+            --accent: #ff80bf;
+            --accent-glow: 0 0 30px #ff80bf;
+            --btn-gradient: linear-gradient(145deg, #b82b8c, #3b82f6);
+            --input-bg: #1a1428;
+            --shadow-heavy: 0 30px 40px -15px rgba(0, 0, 0, 0.3), 0 0 0 1px #ff80bf55;
+            --highlight: #a0f0ff;
+            --shi-color: #ff44cc;
+            --ying-color: #a0f0ff;
+            --title-gradient: linear-gradient(145deg, #ffccf0, #ff80bf);
+            --tarot-card-bg: rgba(255, 255, 255, 0.06);
+            --upright-badge-bg: rgba(100, 255, 150, 0.2);
+            --upright-badge-color: #80ffaa;
+            --border-radius-card: 2rem;
+            --border-radius-sm: 1.2rem;
+        }
+
+        body.theme-black-white {
+            --bg-1: #000000;
+            --bg-2: #000000;
+            --card-bg: rgba(5, 5, 5, 0.8);
+            --card-border: rgba(255, 255, 255, 0.2);
+            --text-main: #e0e0e0;
+            --text-dim: #999999;
+            --accent: #ffffff;
+            --accent-glow: 0 0 10px rgba(255, 255, 255, 0.3);
+            --btn-gradient: linear-gradient(145deg, #1a1a1a, #333333);
+            --input-bg: #0a0a0a;
+            --shadow-heavy: 0 30px 40px -15px black, 0 0 0 1px rgba(255, 255, 255, 0.1);
+            --highlight: #ff3333;
+            --shi-color: #ffffff;
+            --ying-color: #cccccc;
+            --title-gradient: linear-gradient(145deg, #ffffff, #cccccc);
+            --tarot-card-bg: rgba(0, 0, 0, 0.3);
+            --upright-badge-bg: rgba(100, 255, 150, 0.15);
+            --upright-badge-color: #80ffaa;
+            --border-radius-card: 2rem;
+            --border-radius-sm: 1.2rem;
+        }
+
+        body {
+            background: radial-gradient(circle at 30% 10%, var(--bg-1), var(--bg-2));
+            min-height: 100vh;
+            color: var(--text-main);
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            padding: 1.5rem;
+            transition: background 0.6s, color 0.3s;
+            position: relative;
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #customCursor {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 2.4rem;
+            filter: drop-shadow(0 0 12px var(--accent));
+            transform: translate(-20%, -20%);
+            transition: transform 0.05s linear;
+            will-change: left, top;
+            text-shadow: 0 0 15px currentColor;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stack-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px) saturate(160%);
+            border-radius: var(--border-radius-card);
+            border: 1.5px solid var(--card-border);
+            box-shadow: var(--shadow-heavy), var(--accent-glow);
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.4s;
+            animation: floatIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .stack-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 40px 50px -20px rgba(0, 0, 0, 0.5), 0 0 0 2px var(--accent);
+        }
+
+        @keyframes floatIn {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .header {
+            padding: 1.8rem 2.2rem;
+            background: rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .header-title-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-title-row h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: var(--title-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            filter: drop-shadow(0 0 12px var(--accent));
+            white-space: nowrap;
+        }
+
+        .header-subtitle {
+            font-size: 0.80rem;
+            margin-top: 2px;
+            opacity: 0.7;
+        }
+
+        .theme-switcher {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+
+        .mode-switcher {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .theme-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--card-border);
+            background: var(--input-bg);
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .theme-dot:hover {
+            transform: scale(1.15);
+            border-color: var(--accent);
+        }
+
+        .mode-btn {
+            background: var(--input-bg);
+            border: 2px solid var(--card-border);
+            padding: 0.45rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .mode-btn.active {
+            background: var(--accent);
+            color: #1a0a1f;
+            border-color: var(--accent);
+            box-shadow: 0 0 18px var(--accent);
+        }
+
+        .yao-panel {
+            padding: 2rem 2rem 1.8rem;
+        }
+
+        .step-guide {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 1.5rem;
+            padding: 0.7rem 1.5rem;
+            margin-bottom: 1.2rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            border: 1px dashed var(--card-border);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem 1.5rem;
+        }
+
+        .step-guide .step {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .step-guide .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #1a0a1f;
+            font-weight: 900;
+            font-size: 0.7rem;
+        }
+
+        .step-guide .step-text {
+            color: var(--text-main);
+        }
+
+        .yao-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .yao-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 0.8rem 1.6rem;
+            border-radius: 60px;
+            border: 2px solid var(--card-border);
+            backdrop-filter: blur(8px);
+            transition: all 0.2s;
+            cursor: pointer;
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        .yao-row:hover {
+            background: rgba(60, 20, 80, 0.3);
+            transform: translateX(6px);
+            box-shadow: -6px 0 20px var(--accent);
+        }
+
+        .yao-label {
+            font-weight: 700;
+            width: 130px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+            text-shadow: 0 0 5px var(--accent);
+            pointer-events: none;
+        }
+
+        .yao-label i {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .yao-input {
+            background: var(--input-bg);
+            border: 2px solid var(--card-border);
+            width: 80px;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 0.3rem 0;
+            border-radius: 50px;
+            color: var(--accent);
+            font-family: monospace;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.3), 0 0 15px var(--card-border);
+            transition: 0.15s;
+            cursor: pointer;
+        }
+
+        .yao-input:focus {
+            outline: none;
+            border-color: var(--highlight);
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.5), 0 0 25px var(--accent);
+        }
+
+        .btn {
+            background: var(--btn-gradient);
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3), 0 10px 20px -5px rgba(0, 0, 0, 0.5), 0 0 15px var(--accent);
+            transition: all 0.08s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 8px 12px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-small {
+            background: var(--btn-gradient);
+            border: none;
+            padding: 0.45rem 1.1rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.80rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 6px 12px -3px rgba(0, 0, 0, 0.5), 0 0 10px var(--accent);
+            transition: all 0.08s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transform: translateY(-1px);
+        }
+
+        .btn-small:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3), 0 4px 8px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.2rem;
+            padding: 0.6rem 0.8rem;
+            background: rgba(0, 0, 0, 0.12);
+            border-radius: 1.2rem;
+            gap: 0.8rem 1.2rem;
+            border: none;
+        }
+
+        .action-bar-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.8rem 1.2rem;
+        }
+
+        .action-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .action-bar .btn,
+        .action-bar .btn-small {
+            flex-shrink: 0;
+        }
+
+        .intent-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .intent-btn {
+            background: var(--input-bg);
+            border: 2px solid var(--card-border);
+            padding: 0.7rem 1.5rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+            width: 100%;
+        }
+
+        .intent-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-main);
+            transform: translateX(4px);
+            box-shadow: -4px 0 20px var(--accent);
+        }
+
+        .intent-btn.active {
+            background: var(--accent);
+            color: #1a0a1f;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent), inset 0 0 20px rgba(255, 255, 255, 0.08);
+            transform: translateX(4px);
+        }
+
+        .intent-btn i {
+            font-size: 1.1rem;
+            width: 1.6rem;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        .intent-btn.active i {
+            opacity: 1;
+        }
+
+        .panel-wrapper {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            border-radius: 0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .panel-wrapper.open {
+            grid-template-rows: 1fr;
+        }
+
+        .panel-inner {
+            overflow: hidden;
+            background: transparent;
+            border: 0 solid transparent;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+            transition: background 0.3s ease, border 0.3s ease, border-radius 0.3s ease, padding 0.3s ease, box-shadow 0.3s ease, margin 0.3s ease;
+        }
+
+        .panel-wrapper.open .panel-inner {
+            background: var(--card-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: var(--border-radius-card);
+            padding: 1.6rem 2rem;
+            box-shadow: var(--shadow-heavy), var(--accent-glow);
+            margin-bottom: 1.8rem;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 0.8rem;
+        }
+
+        .panel-header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        .panel-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1.5px solid var(--card-border);
+            background: rgba(0, 0, 0, 0.4);
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .panel-close-btn:hover {
+            background: var(--accent);
+            color: #1a0a1f;
+            border-color: var(--accent);
+        }
+
+        .spread-tip {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 1.5rem;
+            padding: 0.7rem 1.5rem;
+            margin-bottom: 1.2rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            border: 1px dashed var(--card-border);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .spread-tip:hover {
+            background: rgba(138, 92, 240, 0.15);
+            border-color: var(--accent);
+            color: var(--text-main);
+        }
+
+        .spread-tip i {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .spread-subgroup {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .spread-btn {
+            background: var(--input-bg);
+            border: 2px solid var(--card-border);
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            white-space: nowrap;
+            flex: 0 0 calc(50% - 10px);
+            max-width: calc(50% - 10px);
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .spread-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .spread-btn.active {
+            background: var(--accent);
+            color: #1a0a1f;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .spread-subgroup .spread-btn:nth-child(3):nth-last-child(3) {
+            flex: 0 0 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .spread-subgroup .spread-btn:nth-child(3):nth-last-child(2) {
+            flex: 0 0 calc(50% - 10px);
+            max-width: calc(50% - 10px);
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .spread-subgroup .spread-btn:nth-child(3):nth-last-child(1) {
+            flex: 0 0 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .info-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.10);
+            color: var(--text-main);
+            font-size: 0.55rem;
+            font-weight: 900;
+            cursor: pointer;
+            margin-left: 4px;
+            transition: all 0.15s;
+            vertical-align: middle;
+            opacity: 0.85;
+        }
+
+        .info-dot:hover {
+            background: var(--accent);
+            color: #1a0a1f;
+            opacity: 1;
+            transform: scale(1.15);
+        }
+
+        .result-area {
+            padding: 2rem 2rem 1.8rem;
+            border-top: 1px solid var(--card-border);
+            animation: fadeSlide 0.4s;
+            position: relative;
+        }
+
+        .result-close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.4);
+            color: #ccc;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            z-index: 5;
+        }
+
+        .result-close-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .gua-badge {
+            display: flex;
+            justify-content: center;
+            gap: 1.8rem;
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .gua-badge span {
+            background: var(--input-bg);
+            padding: 0.3rem 1.8rem;
+            border-radius: 60px;
+            border: 1px solid var(--accent);
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .yao-visual {
+            font-size: 2.8rem;
+            letter-spacing: 0.6rem;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 80px;
+            margin: 1.2rem 0;
+            border: 1px solid var(--accent);
+            box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent);
+        }
+
+        .highlight {
+            color: var(--highlight);
+            text-shadow: 0 0 20px var(--highlight), 0 0 40px var(--highlight);
+            font-weight: 900;
+            animation: pulseGlow 1.4s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%,
+            100% {
+                opacity: 1;
+                text-shadow: 0 0 10px var(--highlight), 0 0 30px var(--highlight);
+            }
+            50% {
+                opacity: 0.8;
+                text-shadow: 0 0 25px var(--highlight), 0 0 50px var(--highlight);
+            }
+        }
+
+        .pai-pan-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.2rem 0;
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 1.5rem;
+            overflow: hidden;
+        }
+
+        .pai-pan-table th {
+            background: rgba(80, 40, 120, 0.3);
+            padding: 0.6rem 0.3rem;
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .pai-pan-table td {
+            padding: 0.6rem 0.3rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-family: 'Segoe UI', monospace;
+        }
+
+        .pai-pan-table .shi-row {
+            background: rgba(255, 107, 157, 0.10);
+            font-weight: 700;
+        }
+        .pai-pan-table .ying-row {
+            background: rgba(255, 184, 107, 0.10);
+            font-weight: 700;
+        }
+        .pai-pan-table .liuqin-guan {
+            color: #ff6b9d;
+        }
+        .pai-pan-table .liuqin-cai {
+            color: #ffb86b;
+        }
+        .pai-pan-table .liuqin-fu {
+            color: #a0d4ff;
+        }
+        .pai-pan-table .liuqin-zi {
+            color: #80ffaa;
+        }
+        .pai-pan-table .liuqin-xiong {
+            color: #d4c0ff;
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+            font-size: 0.80rem;
+            color: var(--text-dim);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.5rem 1.5rem;
+            border-radius: 3rem;
+        }
+
+        .tarot-card-item {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 0.8rem;
+            padding: 0.8rem 1.2rem;
+            margin: 0.6rem 0;
+            border-left: 4px solid var(--accent);
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.15s;
+        }
+
+        .tarot-card-item:hover {
+            transform: translateX(4px);
+            box-shadow: -4px 0 20px var(--accent);
+        }
+
+        .tarot-card-item .position-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-bottom: 0.2rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .tarot-card-item .card-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .reversed-badge {
+            display: inline-block;
+            background: rgba(255, 100, 100, 0.18);
+            color: #ff6b6b;
+            padding: 0.1rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+
+        .upright-badge {
+            display: inline-block;
+            background: var(--upright-badge-bg);
+            color: var(--upright-badge-color);
+            padding: 0.1rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+
+        .copy-btn {
+            background: var(--btn-gradient);
+            border: none;
+            padding: 0.35rem 1.1rem;
+            border-radius: 60px;
+            font-size: 0.80rem;
+            color: white;
+            cursor: pointer;
+            margin-top: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.1s;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.96);
+        }
+
+        .history-badge {
+            display: inline-block;
+            background: var(--accent);
+            color: #1a0a1f;
+            border-radius: 10px;
+            padding: 1px 8px;
+            font-size: 0.65rem;
+            font-weight: 900;
+            margin-left: 4px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .history-item {
+            background: var(--input-bg);
+            margin: 0.4rem 0;
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: space-between;
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            transition: all 0.15s;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .history-item:hover {
+            background: var(--accent);
+            color: #1a0a1f;
+            transform: translateX(4px);
+            box-shadow: 0 0 18px var(--accent);
+        }
+
+        .history-footer {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--card-border);
+            margin-top: 0.6rem;
+        }
+
+        .history-footer .btn-small {
+            font-size: 0.70rem;
+            padding: 0.25rem 0.9rem;
+            opacity: 1;
+            color: var(--text-dim);
+        }
+
+        .history-footer .btn-small:hover {
+            color: white;
+            background: var(--btn-gradient);
+        }
+
+        .floating-emoji {
+            position: fixed;
+            top: -50px;
+            font-size: 2.2rem;
+            pointer-events: auto;
+            cursor: pointer;
+            z-index: 999;
+            animation: floatAcross 12s linear infinite;
+            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.5));
+        }
+
+        @keyframes floatAcross {
+            0% {
+                left: -10%;
+                transform: rotate(0deg);
+                opacity: 0.9;
+            }
+            100% {
+                left: 110%;
+                transform: rotate(360deg);
+                opacity: 0.3;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.80rem;
+            opacity: 0.6;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: #1a0a1f;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            z-index: 10001;
+            animation: fadeOut 2s forwards;
+        }
+
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+            }
+            70% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-container {
+            background: var(--card-bg);
+            border: 2px solid var(--accent);
+            border-radius: var(--border-radius-card);
+            max-width: 520px;
+            width: 92%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.8rem;
+            box-shadow: 0 0 40px var(--accent);
+            color: var(--text-main);
+            position: relative;
+        }
+
+        .modal-container h3 {
+            font-size: 1.6rem;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid var(--accent);
+            padding-left: 1rem;
+        }
+
+        .modal-container p {
+            margin: 0.8rem 0;
+            line-height: 1.7;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.2rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-close {
+            background: var(--btn-gradient);
+            border: none;
+            padding: 0.4rem 1.4rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* ============================================================ */
+        /* 手机端适配 — 重新调整尺寸，适中而不缩小 */
+        /* ============================================================ */
+        @media (max-width: 600px) {
+            body {
+                padding: 0.6rem;
+            }
+            #customCursor {
+                display: none;
+            }
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+            .stack-card {
+                border-radius: 1.4rem;
+                margin-bottom: 1rem;
+                padding: 0.1rem;
+            }
+            .header {
+                padding: 0.7rem 0.9rem;
+                gap: 6px;
+                flex-wrap: wrap;
+            }
+            .header-title-row h1 {
+                font-size: 1.5rem;
+                white-space: normal;
+                line-height: 1.2;
+            }
+            .header-subtitle {
+                font-size: 0.7rem;
+                margin-top: 1px;
+            }
+            .theme-switcher {
+                margin-left: 0;
+                gap: 5px;
+            }
+            .theme-dot {
+                width: 30px;
+                height: 30px;
+                font-size: 0.85rem;
+            }
+            .mode-switcher {
+                width: 100%;
+                justify-content: center;
+                gap: 8px;
+                margin-top: 4px;
+            }
+            .mode-btn {
+                padding: 0.35rem 0.9rem;
+                font-size: 0.78rem;
+            }
+            .yao-panel {
+                padding: 0.9rem 0.7rem;
+            }
+            .step-guide {
+                font-size: 0.75rem;
+                padding: 0.5rem 0.8rem;
+                gap: 0.3rem 0.8rem;
+                border-radius: 1.2rem;
+            }
+            .step-guide .step-num {
+                width: 20px;
+                height: 20px;
+                font-size: 0.6rem;
+            }
+            .yao-grid {
+                gap: 0.6rem;
+                margin-bottom: 1rem;
+            }
+            .yao-row {
+                padding: 0.55rem 0.8rem;
+                border-radius: 40px;
+                border-width: 1.5px;
+                justify-content: space-between;
+            }
+            .yao-label {
+                width: auto;
+                flex: 1;
+                font-size: 0.82rem;
+                gap: 6px;
+            }
+            .yao-label i {
+                font-size: 1.1rem;
+            }
+            .yao-input {
+                width: 54px;
+                font-size: 1.4rem;
+                padding: 0.2rem 0;
+                border-radius: 30px;
+            }
+            .intent-grid {
+                gap: 0.6rem;
+                margin-bottom: 1.2rem;
+            }
+            .intent-btn {
+                padding: 0.55rem 1rem;
+                font-size: 0.82rem;
+                gap: 10px;
+                border-radius: 40px;
+            }
+            .intent-btn i {
+                font-size: 0.95rem;
+                width: 1.5rem;
+            }
+            .action-bar {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0.4rem 0.3rem;
+                gap: 0.5rem 0.6rem;
+                border-radius: 1rem;
+                border: none;
+            }
+            .action-bar-left {
+                flex: 1 1 auto;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem 0.6rem;
+                justify-content: flex-start;
+            }
+            .action-bar-right {
+                flex: 0 0 auto;
+                display: flex;
+                justify-content: flex-end;
+            }
+            .action-bar .btn,
+            .action-bar .btn-small {
+                font-size: 0.78rem;
+                padding: 0.4rem 0.8rem;
+                flex: 0 0 auto;
+                min-width: 0;
+                justify-content: center;
+                text-align: center;
+                white-space: nowrap;
+                gap: 5px;
+                transform: translateY(0);
+                box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 4px 8px -3px rgba(0, 0, 0, 0.5), 0 0 8px var(--accent);
+            }
+            .action-bar .btn-small {
+                font-size: 0.7rem;
+                padding: 0.35rem 0.6rem;
+            }
+            .action-bar .btn:active,
+            .action-bar .btn-small:active {
+                transform: scale(0.95);
+                box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+            }
+            .action-bar-right .btn-small {
+                flex: 0 0 auto;
+            }
+            .panel-wrapper.open .panel-inner {
+                padding: 0.9rem 0.8rem;
+                border-radius: 1.2rem;
+                margin-bottom: 1rem;
+            }
+            .panel-header {
+                padding-bottom: 0.5rem;
+            }
+            .panel-header-title {
+                font-size: 0.88rem;
+            }
+            .panel-close-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 0.75rem;
+            }
+            .spread-tip {
+                font-size: 0.72rem;
+                padding: 0.5rem 0.7rem;
+                border-radius: 1rem;
+                gap: 0.4rem;
+            }
+            .spread-subgroup {
+                gap: 7px;
+                max-width: 100%;
+            }
+            .spread-btn {
+                padding: 0.4rem 0.6rem;
+                font-size: 0.72rem;
+                flex: 0 0 calc(50% - 7px);
+                max-width: calc(50% - 7px);
+            }
+            .spread-subgroup .spread-btn:nth-child(3):nth-last-child(3) {
+                flex: 0 0 100%;
+                max-width: 100%;
+                margin: 0 auto;
+            }
+            .spread-subgroup .spread-btn:nth-child(3):nth-last-child(2) {
+                flex: 0 0 calc(50% - 7px);
+                max-width: calc(50% - 7px);
+                margin: 0;
+            }
+            .spread-subgroup .spread-btn:nth-child(3):nth-last-child(1) {
+                flex: 0 0 100%;
+                max-width: 100%;
+                margin: 0 auto;
+            }
+            .info-dot {
+                width: 17px;
+                height: 17px;
+                font-size: 0.5rem;
+            }
+            .result-area {
+                padding: 0.9rem 0.7rem;
+            }
+            .result-close-btn {
+                top: 0.4rem;
+                right: 0.4rem;
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+            .gua-badge {
+                font-size: 1.1rem;
+                gap: 0.4rem;
+                margin-bottom: 0.6rem;
+            }
+            .gua-badge span {
+                padding: 0.2rem 0.9rem;
+                border-radius: 30px;
+            }
+            .yao-visual {
+                font-size: 1.8rem;
+                letter-spacing: 0.3rem;
+                padding: 0.6rem;
+                border-radius: 40px;
+                margin: 0.6rem 0;
+            }
+            .time-info {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.3rem 0.8rem;
+                font-size: 0.68rem;
+                padding: 0.35rem 0.8rem;
+                border-radius: 2rem;
+            }
+            .pai-pan-table-wrap {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                margin: 0.5rem 0;
+                border-radius: 1rem;
+                padding: 0.1rem 0;
+            }
+            .pai-pan-table {
+                font-size: 0.7rem;
+                min-width: 380px;
+                margin: 0;
+            }
+            .pai-pan-table th,
+            .pai-pan-table td {
+                padding: 0.3rem 0.2rem;
+                white-space: nowrap;
+            }
+            .pai-pan-table th {
+                font-size: 0.6rem;
+            }
+            .tarot-card-item {
+                padding: 0.6rem 0.8rem;
+                margin: 0.4rem 0;
+                border-radius: 0.6rem;
+            }
+            .tarot-card-item .card-name {
+                font-size: 0.9rem;
+            }
+            .tarot-card-item .position-label {
+                font-size: 0.68rem;
+            }
+            .reversed-badge,
+            .upright-badge {
+                font-size: 0.6rem;
+                padding: 0.05rem 0.4rem;
+            }
+            .copy-btn {
+                padding: 0.3rem 0.8rem;
+                font-size: 0.72rem;
+                border-radius: 30px;
+            }
+            .history-item {
+                padding: 0.45rem 0.7rem;
+                font-size: 0.7rem;
+                border-radius: 1.2rem;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 2px 6px;
+                justify-content: space-between;
+            }
+            .modal-container {
+                padding: 1rem;
+                border-radius: 1.2rem;
+                max-width: 96%;
+            }
+            .modal-container h3 {
+                font-size: 1.2rem;
+            }
+            .modal-container p {
+                font-size: 0.82rem;
+                line-height: 1.5;
+            }
+            .modal-actions {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            footer {
+                font-size: 0.68rem;
+                margin-top: 1.6rem;
+                padding: 0 0.2rem;
+            }
+            .footer-links {
+                gap: 0.8rem;
+            }
+            .yao-row:active {
+                background: rgba(60, 20, 80, 0.4);
+                transform: scale(0.98);
+            }
+            .btn:active,
+            .btn-small:active,
+            .spread-btn:active,
+            .intent-btn:active {
+                transform: scale(0.95);
+            }
+            .stack-card {
+                padding: 0.1rem;
+                background: var(--card-bg);
+            }
+            .header,
+            .yao-panel,
+            .result-area,
+            .panel-wrapper.open .panel-inner {
+                background: var(--card-bg);
+            }
+            .panel-wrapper.open .panel-inner {
+                background: var(--card-bg);
+            }
+        }
+
+        @media (max-width: 400px) {
+            .header-title-row h1 {
+                font-size: 1.3rem;
+            }
+            .yao-label {
+                font-size: 0.75rem;
+            }
+            .yao-input {
+                width: 48px;
+                font-size: 1.2rem;
+            }
+            .action-bar .btn,
+            .action-bar .btn-small {
+                font-size: 0.7rem;
+                padding: 0.3rem 0.6rem;
+            }
+            .action-bar .btn-small {
+                font-size: 0.62rem;
+                padding: 0.3rem 0.5rem;
+            }
+            .intent-btn {
+                font-size: 0.75rem;
+                padding: 0.45rem 0.8rem;
+            }
+            .spread-btn {
+                font-size: 0.65rem;
+                padding: 0.3rem 0.5rem;
+            }
+            .gua-badge {
+                font-size: 0.95rem;
+            }
+            .yao-visual {
+                font-size: 1.4rem;
+                letter-spacing: 0.2rem;
+            }
+            .pai-pan-table {
+                font-size: 0.6rem;
+                min-width: 320px;
+            }
+            .time-info {
+                font-size: 0.6rem;
+                gap: 0.2rem 0.5rem;
+                padding: 0.25rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particleCanvas"></canvas>
+    <div id="customCursor">🖕</div>
+    <div id="floatingContainer"></div>
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal-container"><h3 id="modalTitle">📜 心镜</h3><div id="modalContent"></div></div>
+    </div>
+
+    <div class="container">
+        <div class="stack-card">
+            <div class="header">
+                <div class="header-title-group">
+                    <div class="header-title-row"><h1><i class="fas fa-ghost"></i> 小霓虹</h1></div>
+                    <div class="header-subtitle"><i class="fas fa-dice-d20"></i> 维心亨，行有尚</div>
+                </div>
+                <div class="theme-switcher">
+                    <div class="theme-dot" data-theme="default" style="color:#8a5cf0;"><i class="fas fa-moon"></i></div>
+                    <div class="theme-dot" data-theme="pink-blue" style="color:#ff80bf;"><i class="fas fa-candy-cane"></i></div>
+                    <div class="theme-dot" data-theme="black-white" style="color:#ffffff;"><i class="fas fa-circle"></i></div>
+                </div>
+                <div class="mode-switcher">
+                    <button class="mode-btn active" id="modeYijingBtn">☯ 六爻</button>
+                    <button class="mode-btn" id="modeTarotBtn">🃏 塔罗</button>
+                </div>
+            </div>
+
+            <!-- 六爻面板 -->
+            <div id="yijingPanel">
+                <div class="yao-panel">
+                    <div class="step-guide">
+                        <span class="step"><span class="step-num">1</span><span class="step-text">点击「摇卦」生成随机数字</span></span>
+                        <span class="step"><span class="step-num">2</span><span class="step-text">点击「推演卦象」查看结果</span></span>
+                    </div>
+                    <div class="yao-grid" id="yaoGrid"></div>
+                    <div style="text-align:center; margin: 0.6rem 0; font-size:0.80rem; opacity:0.6;">
+                        <i class="fas fa-circle" style="color:var(--accent);"></i> 6老阴⚋(变) 7少阳⚊ 8少阴⚋ 9老阳⚊(变)
+                    </div>
+
+                    <div class="action-bar">
+                        <div class="action-bar-left">
+                            <button class="btn" id="calcBtn"><i class="fas fa-crystal-ball"></i> 推演卦象</button>
+                            <button class="btn" id="randomBtn"><i class="fas fa-dice"></i> 摇卦</button>
+                        </div>
+                        <div class="action-bar-right">
+                            <button class="btn-small" id="historyBtn"><i class="fas fa-scroll"></i> 历史记录 <span class="history-badge" id="historyBadge" style="display:none;">0</span></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-area" id="yijingResultArea">
+                    <button class="result-close-btn" id="yijingResultCloseBtn" style="display:none;" title="关闭结果">✕</button>
+                    <div style="text-align:center; opacity:0.6; padding:0.8rem 0;"><i class="fas fa-arrow-up"></i> 点击摇卦，窥见天机 <i class="fas fa-arrow-down"></i></div>
+                </div>
+            </div>
+
+            <!-- 塔罗面板 -->
+            <div id="tarotPanel" style="display:none;">
+                <div class="yao-panel">
+                    <div style="text-align:center; margin-bottom:1rem; font-weight:700; font-size:1.05rem;">你想问什么？</div>
+                    <div class="intent-grid" id="intentBtnGroup">
+                        <button class="intent-btn active" data-intent="quick"><i class="fas fa-bolt"></i> 快问快答</button>
+                        <button class="intent-btn" data-intent="decision"><i class="fas fa-balance-scale"></i> 做个决定</button>
+                        <button class="intent-btn" data-intent="cause"><i class="fas fa-search"></i> 搞清楚一件事</button>
+                        <button class="intent-btn" data-intent="relation"><i class="fas fa-heart"></i> 关系与内心</button>
+                        <button class="intent-btn" data-intent="deep"><i class="fas fa-moon"></i> 深度探索</button>
+                    </div>
+
+                    <div class="action-bar">
+                        <div class="action-bar-left">
+                            <button class="btn" id="drawTarotBtn"><i class="fas fa-shuffle"></i> 抽牌</button>
+                        </div>
+                        <div class="action-bar-right">
+                            <button class="btn-small" id="tarotHistoryBtn"><i class="fas fa-scroll"></i> 历史记录 <span class="history-badge" id="tarotHistoryBadge" style="display:none;">0</span></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-area" id="tarotResultArea">
+                    <button class="result-close-btn" id="tarotResultCloseBtn" style="display:none;" title="关闭结果">✕</button>
+                    <div style="text-align:center; opacity:0.6; padding:0.8rem 0;"><i class="fas fa-arrow-up"></i> 选择牌阵，点击抽牌 <i class="fas fa-arrow-down"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 选择牌阵面板 ===== -->
+        <div id="spreadPanel" class="panel-wrapper" style="display:none;">
+            <div class="panel-inner">
+                <div class="panel-header">
+                    <div class="panel-header-title"><i class="fas fa-layer-group"></i> 选择牌阵</div>
+                    <button class="panel-close-btn" id="closeSpreadBtn" title="收起牌阵">✕</button>
+                </div>
+                <div class="spread-tip" id="spreadTip">
+                    <i class="fas fa-info-circle"></i> 点击查看 16 种牌阵详解与复制列表
+                </div>
+                <div class="spread-subgroup" id="spreadSubgroup"></div>
+            </div>
+        </div>
+
+        <!-- ===== 历史记录面板 ===== -->
+        <div id="historyPanel" class="panel-wrapper">
+            <div class="panel-inner">
+                <div class="panel-header">
+                    <div class="panel-header-title"><i class="fas fa-history"></i> 历史记录</div>
+                    <button class="panel-close-btn" id="historyCloseBtn" title="关闭记录">✕</button>
+                </div>
+                <div id="historyList"></div>
+                <div class="history-footer">
+                    <button class="btn-small" id="clearHistoryBtn"><i class="fas fa-trash"></i> 清空全部记录</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-links">
+                <span><i class="fas fa-book-dead"></i> 请勿迷信</span>
+                <span><i class="fas fa-eye-evil"></i> 维心亨，行有尚。</span>
+            </div>
+            <div style="font-size:0.80rem; margin-top:4px;">
+                📣 作者的话 · 持续迭代中～ 感谢你的使用与建议。<br>
+                <span style="font-size:0.65rem;">本网站仅供娱乐与自我觉察，不构成现实决策依据。</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // ============================================================
+            // 数据
+            // ============================================================
+            var XIAN_TIAN_MAP = new Map([
+                ["000000", "坤为地"], ["000001", "山地剥"], ["000010", "水地比"], ["000011", "风地观"],
+                ["000100", "雷地豫"], ["000101", "火地晋"], ["000110", "泽地萃"], ["000111", "天地否"],
+                ["001000", "地山谦"], ["001001", "艮为山"], ["001010", "水山蹇"], ["001011", "风山渐"],
+                ["001100", "雷山小过"], ["001101", "火山旅"], ["001110", "泽山咸"], ["001111", "天山遁"],
+                ["010000", "地水师"], ["010001", "山水蒙"], ["010010", "坎为水"], ["010011", "风水涣"],
+                ["010100", "雷水解"], ["010101", "火水未济"], ["010110", "泽水困"], ["010111", "天水讼"],
+                ["011000", "地风升"], ["011001", "山风蛊"], ["011010", "水风井"], ["011011", "巽为风"],
+                ["011100", "雷风恒"], ["011101", "火风鼎"], ["011110", "泽风大过"], ["011111", "天风姤"],
+                ["100000", "地雷复"], ["100001", "山雷颐"], ["100010", "水雷屯"], ["100011", "风雷益"],
+                ["100100", "震为雷"], ["100101", "火雷噬嗑"], ["100110", "泽雷随"], ["100111", "天雷无妄"],
+                ["101000", "地火明夷"], ["101001", "山火贲"], ["101010", "水火既济"], ["101011", "风火家人"],
+                ["101100", "雷火丰"], ["101101", "离为火"], ["101110", "泽火革"], ["101111", "天火同人"],
+                ["110000", "地泽临"], ["110001", "山泽损"], ["110010", "水泽节"], ["110011", "风泽中孚"],
+                ["110100", "雷泽归妹"], ["110101", "火泽睽"], ["110110", "兑为泽"], ["110111", "天泽履"],
+                ["111000", "地天泰"], ["111001", "山天大畜"], ["111010", "水天需"], ["111011", "风天小畜"],
+                ["111100", "雷天大壮"], ["111101", "火天大有"], ["111110", "泽天夬"], ["111111", "乾为天"]
+            ]);
+
+            var EIGHT_GONG = {
+                "乾为天": { gong: "乾", gongWuXing: "金", shi: 6 },
+                "天风姤": { gong: "乾", gongWuXing: "金", shi: 1 },
+                "天山遁": { gong: "乾", gongWuXing: "金", shi: 2 },
+                "天地否": { gong: "乾", gongWuXing: "金", shi: 3 },
+                "风地观": { gong: "乾", gongWuXing: "金", shi: 4 },
+                "山地剥": { gong: "乾", gongWuXing: "金", shi: 5 },
+                "火地晋": { gong: "乾", gongWuXing: "金", shi: 4 },
+                "火天大有": { gong: "乾", gongWuXing: "金", shi: 3 },
+                "震为雷": { gong: "震", gongWuXing: "木", shi: 6 },
+                "雷地豫": { gong: "震", gongWuXing: "木", shi: 1 },
+                "雷水解": { gong: "震", gongWuXing: "木", shi: 2 },
+                "雷风恒": { gong: "震", gongWuXing: "木", shi: 3 },
+                "地风升": { gong: "震", gongWuXing: "木", shi: 4 },
+                "水风井": { gong: "震", gongWuXing: "木", shi: 5 },
+                "泽风大过": { gong: "震", gongWuXing: "木", shi: 4 },
+                "泽雷随": { gong: "震", gongWuXing: "木", shi: 3 },
+                "坎为水": { gong: "坎", gongWuXing: "水", shi: 6 },
+                "水泽节": { gong: "坎", gongWuXing: "水", shi: 1 },
+                "水雷屯": { gong: "坎", gongWuXing: "水", shi: 2 },
+                "水火既济": { gong: "坎", gongWuXing: "水", shi: 3 },
+                "泽火革": { gong: "坎", gongWuXing: "水", shi: 4 },
+                "雷火丰": { gong: "坎", gongWuXing: "水", shi: 5 },
+                "地火明夷": { gong: "坎", gongWuXing: "水", shi: 4 },
+                "地水师": { gong: "坎", gongWuXing: "水", shi: 3 },
+                "艮为山": { gong: "艮", gongWuXing: "土", shi: 6 },
+                "山火贲": { gong: "艮", gongWuXing: "土", shi: 1 },
+                "山天大畜": { gong: "艮", gongWuXing: "土", shi: 2 },
+                "山泽损": { gong: "艮", gongWuXing: "土", shi: 3 },
+                "火泽睽": { gong: "艮", gongWuXing: "土", shi: 4 },
+                "天泽履": { gong: "艮", gongWuXing: "土", shi: 5 },
+                "风泽中孚": { gong: "艮", gongWuXing: "土", shi: 4 },
+                "风山渐": { gong: "艮", gongWuXing: "土", shi: 3 },
+                "坤为地": { gong: "坤", gongWuXing: "土", shi: 6 },
+                "地雷复": { gong: "坤", gongWuXing: "土", shi: 1 },
+                "地泽临": { gong: "坤", gongWuXing: "土", shi: 2 },
+                "地天泰": { gong: "坤", gongWuXing: "土", shi: 3 },
+                "雷天大壮": { gong: "坤", gongWuXing: "土", shi: 4 },
+                "泽天夬": { gong: "坤", gongWuXing: "土", shi: 5 },
+                "水天需": { gong: "坤", gongWuXing: "土", shi: 4 },
+                "水地比": { gong: "坤", gongWuXing: "土", shi: 3 },
+                "巽为风": { gong: "巽", gongWuXing: "木", shi: 6 },
+                "风天小畜": { gong: "巽", gongWuXing: "木", shi: 1 },
+                "风火家人": { gong: "巽", gongWuXing: "木", shi: 2 },
+                "风雷益": { gong: "巽", gongWuXing: "木", shi: 3 },
+                "天雷无妄": { gong: "巽", gongWuXing: "木", shi: 4 },
+                "火雷噬嗑": { gong: "巽", gongWuXing: "木", shi: 5 },
+                "山雷颐": { gong: "巽", gongWuXing: "木", shi: 4 },
+                "山风蛊": { gong: "巽", gongWuXing: "木", shi: 3 },
+                "离为火": { gong: "离", gongWuXing: "火", shi: 6 },
+                "火山旅": { gong: "离", gongWuXing: "火", shi: 1 },
+                "火风鼎": { gong: "离", gongWuXing: "火", shi: 2 },
+                "火水未济": { gong: "离", gongWuXing: "火", shi: 3 },
+                "山水蒙": { gong: "离", gongWuXing: "火", shi: 4 },
+                "风水涣": { gong: "离", gongWuXing: "火", shi: 5 },
+                "天水讼": { gong: "离", gongWuXing: "火", shi: 4 },
+                "天火同人": { gong: "离", gongWuXing: "火", shi: 3 },
+                "兑为泽": { gong: "兑", gongWuXing: "金", shi: 6 },
+                "泽水困": { gong: "兑", gongWuXing: "金", shi: 1 },
+                "泽地萃": { gong: "兑", gongWuXing: "金", shi: 2 },
+                "泽山咸": { gong: "兑", gongWuXing: "金", shi: 3 },
+                "水山蹇": { gong: "兑", gongWuXing: "金", shi: 4 },
+                "地山谦": { gong: "兑", gongWuXing: "金", shi: 5 },
+                "雷山小过": { gong: "兑", gongWuXing: "金", shi: 4 },
+                "雷泽归妹": { gong: "兑", gongWuXing: "金", shi: 3 }
+            };
+
+            var DI_ZHI_MAP = {
+                "乾": ["子", "寅", "辰", "午", "申", "戌"],
+                "震": ["子", "寅", "辰", "午", "申", "戌"],
+                "坎": ["寅", "辰", "午", "申", "戌", "子"],
+                "艮": ["辰", "午", "申", "戌", "子", "寅"],
+                "坤": ["未", "巳", "卯", "丑", "亥", "酉"],
+                "巽": ["丑", "亥", "酉", "未", "巳", "卯"],
+                "离": ["卯", "丑", "亥", "酉", "未", "巳"],
+                "兑": ["巳", "卯", "丑", "亥", "酉", "未"]
+            };
+            var DI_ZHI_WUXING = {
+                "子": "水", "丑": "土", "寅": "木", "卯": "木", "辰": "土", "巳": "火", "午": "火", "未": "土",
+                "申": "金", "酉": "金", "戌": "土", "亥": "水"
+            };
+            var WU_XING_SHENG_KE = {
+                "金": { sheng: "水", ke: "木", beiSheng: "土", beiKe: "火" },
+                "水": { sheng: "木", ke: "火", beiSheng: "金", beiKe: "土" },
+                "木": { sheng: "火", ke: "土", beiSheng: "水", beiKe: "金" },
+                "火": { sheng: "土", ke: "金", beiSheng: "木", beiKe: "水" },
+                "土": { sheng: "金", ke: "水", beiSheng: "火", beiKe: "木" }
+            };
+            var LIU_SHEN = ["青龙", "朱雀", "勾陈", "螣蛇", "白虎", "玄武"];
+            var LIU_SHEN_START = { "甲": 0, "乙": 0, "丙": 1, "丁": 1, "戊": 2, "己": 3, "庚": 4, "辛": 4, "壬": 5, "癸": 5 };
+            var TIAN_GAN = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+            var DI_ZHI_LIST = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+
+            var INTENT_GROUPS = {
+                quick: ["single", "three"],
+                decision: ["choice", "cross"],
+                cause: ["causal", "horseshoe", "pyramid", "hexagram"],
+                relation: ["venus", "chakras", "elements"],
+                deep: ["celtic", "ninegrid", "seasons", "zodiac", "tree"]
+            };
+
+            var SPREAD_INFO = {
+                single: { can: "快速回答一个具体问题，或抽一张「今日指引」", cant: "深度分析，信息量太少", basically: "需要快速灵感或日常反思" },
+                three: { can: "看「过去→现在→未来」的时间线，或「问题→阻碍→建议」", cant: "太复杂的问题，三张牌说不清楚",
+                    basically: "最通用的牌阵，大部分日常问题都能用" },
+                celtic: { can: "全方位深度分析：现状、阻碍、过去、未来、目标、内心、环境、希望、结果", cant: "不适合随手问，信息量太大反而懵",
+                    basically: "重要问题需要认真分析时用" },
+                hexagram: { can: "看因果脉络：过去→现在→未来→原因→环境→希望→结果", cant: "不太适合需要「对方视角」的人际关系问题",
+                    basically: "搞清楚「为什么会这样」和「接下来会怎样」" },
+                choice: { can: "专门做AB决策：问题→A现状→B现状→A结果→B结果", cant: "不涉及选择的问题", basically: "帮你比较两个选项" },
+                horseshoe: { can: "推演即将发生的事件：过去→现在→隐藏因素→阻碍→环境态度→建议→结果", cant: "不适合自我探索类问题",
+                    basically: "有明确事件想推演走势时用" },
+                pyramid: { can: "看目标从「想法→落地」的完整路径，找到卡在哪个环节", cant: "不适合快问快答，结构庞大",
+                    basically: "目标规划、项目推演、创意落地方案分析" },
+                ninegrid: { can: "从过去/现在/未来 × 自己/他人/环境九个维度全面扫描", cant: "不适合二选一决策",
+                    basically: "年终回顾、季度规划、复杂问题多角度分析" },
+                seasons: { can: "看一个项目/关系/目标在春夏秋冬四个阶段的能量走势", cant: "不适合短期问题", basically: "季度规划、年度展望、看长期目标节奏" },
+                zodiac: { can: "十二宫位全方位人生切片扫描，看哪个领域能量顺、哪个需关注", cant: "不适合「是不是」「什么时候」这类具体问题",
+                    basically: "生日前后做年度盘点" },
+                causal: { can: "看一件事的完整因果链条，从触发事件到最终结果", cant: "不适合没有明确起点的问题",
+                    basically: "理清「怎么就变成这样了」的复杂事件" },
+                cross: { can: "核心→显意识目标→潜意识基础→过去影响→未来趋势，中等深度", cant: "不太适合看人际关系中「对方怎么想」",
+                    basically: "中等深度的自我探索或问题分析" },
+                venus: { can: "你的想法→对方状态→连接→阻碍→环境→双方期望→发展趋势", cant: "不适合问工作、学业等不涉及双方关系的问题",
+                    basically: "专治感情问题、合伙关系、需看「双方视角」的人际分析" },
+                chakras: { can: "七个脉轮能量扫描，看哪个堵了、哪个过旺", cant: "不适合推演具体事件结果，是状态扫描",
+                    basically: "自我觉察、身心调整、或觉得「哪里不对但说不出来」时用" },
+                elements: { can: "快速扫描一个问题的地/水/风/火四个能量面向", cant: "不适合深度心理分析", basically: "决策前的快速平衡检查" },
+                tree: { can: "卡巴拉生命之树十个源质，从最高意志到物质显化的完整路径", cant: "极不适合日常琐事和快问快答",
+                    basically: "人生方向深度探索、重大决策前的全维度分析" }
+            };
+
+            var SPREADS = {
+                single: { name: "单张牌", positions: ["核心"], cards: 1 },
+                three: { name: "三张牌", positions: ["过去", "现在", "未来"], cards: 3 },
+                celtic: { name: "凯尔特十字", positions: ["现状", "阻碍", "过去", "未来", "目标", "内心", "环境", "希望", "结果",
+                        "最终结果"
+                    ], cards: 10 },
+                hexagram: { name: "六芒星", positions: ["过去", "现在", "未来", "原因", "环境", "希望", "结果"], cards: 7 },
+                choice: { name: "二选一", positions: ["问题", "A路现状", "B路现状", "A路结果", "B路结果"], cards: 5 },
+                horseshoe: { name: "马蹄铁", positions: ["过去", "现在", "隐藏因素", "阻碍", "环境态度", "建议", "结果"], cards: 7 },
+                pyramid: { name: "金字塔", positions: ["灵感", "目标", "挑战", "基础", "助力", "阻碍", "行动", "环境", "结果", "显化"],
+                    cards: 10 },
+                ninegrid: { name: "九宫格", positions: ["过去自己", "现在自己", "未来自己", "过去他人", "现在他人", "未来他人", "过去环境",
+                        "现在环境", "未来环境"
+                    ], cards: 9 },
+                seasons: { name: "四季", positions: ["春季", "夏季", "秋季", "冬季"], cards: 4 },
+                zodiac: { name: "十二宫", positions: ["自我", "财富", "沟通", "家庭", "创造", "健康", "关系", "转化", "远行", "事业",
+                        "社群", "潜意识"
+                    ], cards: 12 },
+                causal: { name: "因果链", positions: ["触发事件", "影响一", "影响二", "影响三", "表面结果", "深层结果"], cards: 6 },
+                cross: { name: "十字展开", positions: ["核心", "显意识目标", "潜意识基础", "过去影响", "未来趋势"], cards: 5 },
+                venus: { name: "维纳斯", positions: ["你的想法", "对方状态", "连接", "阻碍", "环境", "你的期望", "对方期望", "发展趋势"],
+                    cards: 8 },
+                chakras: { name: "七脉轮", positions: ["海底轮", "脐轮", "太阳轮", "心轮", "喉轮", "眉心轮", "顶轮"], cards: 7 },
+                elements: { name: "四元素", positions: ["地(物质)", "水(情感)", "风(思维)", "火(行动)"], cards: 4 },
+                tree: { name: "生命之树", positions: ["王冠", "智慧", "理解", "慈悲", "力量", "美", "胜利", "荣耀", "基础", "王国"],
+                    cards: 10 }
+            };
+
+            var TAROT_DECK = [
+                { name: "愚人", upright: "开始、冒险、天真", reversed: "鲁莽、犹豫、忽视风险" },
+                { name: "魔术师", upright: "创造、技巧、自信", reversed: "欺骗、滥用能力、缺乏计划" },
+                { name: "女祭司", upright: "直觉、智慧、神秘", reversed: "忽视直觉、秘密泄露、肤浅" },
+                { name: "皇后", upright: "丰收、滋养、感官", reversed: "依赖、匮乏、创造力阻塞" },
+                { name: "皇帝", upright: "权威、秩序、掌控", reversed: "暴政、失控、缺乏自律" },
+                { name: "教皇", upright: "传统、信仰、指引", reversed: "教条、叛逆、盲目追随" },
+                { name: "恋人", upright: "和谐、选择、结合", reversed: "分离、诱惑、价值观冲突" },
+                { name: "战车", upright: "胜利、意志、行动力", reversed: "失控、挫败、方向错误" },
+                { name: "力量", upright: "勇气、耐心、内在力", reversed: "恐惧、软弱、滥用力量" },
+                { name: "隐士", upright: "自省、孤独、智慧", reversed: "孤僻、逃避、忽视建议" },
+                { name: "命运之轮", upright: "转变、机遇、循环", reversed: "厄运、停滞、抗拒改变" },
+                { name: "正义", upright: "公正、因果、平衡", reversed: "偏见、逃避责任、不公" },
+                { name: "倒吊人", upright: "牺牲、换个角度、等待", reversed: "徒劳、固执、拒绝放手" },
+                { name: "死神", upright: "结束、重生、放手", reversed: "恐惧改变、停滞、抗拒结束" },
+                { name: "节制", upright: "平衡、调和、耐心", reversed: "失衡、放纵、缺乏协调" },
+                { name: "恶魔", upright: "欲望、束缚、物质", reversed: "觉醒、挣脱、正视阴影" },
+                { name: "高塔", upright: "崩塌、揭露、突变", reversed: "恐惧改变、勉强维持、缓慢崩塌" },
+                { name: "星星", upright: "希望、疗愈、灵感", reversed: "绝望、迷失、缺乏信心" },
+                { name: "月亮", upright: "潜意识、幻象、恐惧", reversed: "焦虑消散、真相浮现、克服恐惧" },
+                { name: "太阳", upright: "喜悦、成功、活力", reversed: "暂时挫折、过度乐观、延迟" },
+                { name: "审判", upright: "觉醒、召唤、清算", reversed: "逃避召唤、后悔、无法释怀" },
+                { name: "世界", upright: "完成、圆满、旅行", reversed: "未完成、停滞、缺乏成就感" },
+                { name: "权杖1", upright: "新开始、灵感、潜力", reversed: "延迟、缺乏方向、虚假开始" },
+                { name: "权杖2", upright: "规划、展望、决定", reversed: "犹豫、被困、缺乏远见" },
+                { name: "权杖3", upright: "扩展、探索、远见", reversed: "受阻、回撤、计划失败" },
+                { name: "权杖4", upright: "庆祝、稳定、归属", reversed: "不安、过渡、缺乏根基" },
+                { name: "权杖5", upright: "竞争、冲突、挑战", reversed: "回避冲突、内耗、恶性竞争" },
+                { name: "权杖6", upright: "胜利、认可、进步", reversed: "失败、骄傲、期望落空" },
+                { name: "权杖7", upright: "坚持、防守、立场", reversed: "退让、动摇、被压倒" },
+                { name: "权杖8", upright: "迅速、行动、消息", reversed: "延迟、混乱、失控" },
+                { name: "权杖9", upright: "韧性、警戒、最后防线", reversed: "疲惫、放弃、过度防御" },
+                { name: "权杖10", upright: "重担、责任、完成", reversed: "过载、逃避、卸责" },
+                { name: "权杖侍从", upright: "热情、探索、新消息", reversed: "犹豫、坏消息、缺乏方向" },
+                { name: "权杖骑士", upright: "冒险、行动、冲动", reversed: "鲁莽、延迟、能量分散" },
+                { name: "权杖皇后", upright: "自信、热情、领导力", reversed: "嫉妒、控制、缺乏自信" },
+                { name: "权杖国王", upright: "远见、领导、创业", reversed: "专制、冲动、缺乏远见" },
+                { name: "圣杯1", upright: "新感情、直觉、丰盈", reversed: "空虚、感情受阻、流失" },
+                { name: "圣杯2", upright: "结合、伙伴、平等", reversed: "分离、失衡、信任破裂" },
+                { name: "圣杯3", upright: "庆祝、友谊、分享", reversed: "过度、孤立、流言" },
+                { name: "圣杯4", upright: "沉思、厌倦、无视机会", reversed: "觉醒、接受、新动力" },
+                { name: "圣杯5", upright: "失落、遗憾、聚焦缺失", reversed: "希望、重建、释怀" },
+                { name: "圣杯6", upright: "回忆、怀旧、纯真", reversed: "沉溺过去、无法前进、遗忘" },
+                { name: "圣杯7", upright: "幻想、选择、诱惑", reversed: "清醒、抉择、聚焦" },
+                { name: "圣杯8", upright: "离开、追寻、舍弃", reversed: "逃避、滞留、恐惧改变" },
+                { name: "圣杯9", upright: "满足、愿望达成、享受", reversed: "不满、空虚、愿望落空" },
+                { name: "圣杯10", upright: "圆满、家庭、和谐", reversed: "破裂、不睦、梦想破灭" },
+                { name: "圣杯侍从", upright: "创意、直觉、信息", reversed: "情绪化、坏消息、欺骗" },
+                { name: "圣杯骑士", upright: "浪漫、追求、理想", reversed: "幻想、失望、情绪波动" },
+                { name: "圣杯皇后", upright: "共情、温柔、直觉", reversed: "依赖、情绪勒索、迷失" },
+                { name: "圣杯国王", upright: "成熟、包容、艺术", reversed: "控制、情绪化、冷漠" },
+                { name: "宝剑1", upright: "真理、清晰、突破", reversed: "混乱、误解、暴力" },
+                { name: "宝剑2", upright: "抉择、僵局、平衡", reversed: "逃避、信息过载、拖延" },
+                { name: "宝剑3", upright: "心碎、悲伤、释放", reversed: "压抑、无法释怀、重复创伤" },
+                { name: "宝剑4", upright: "休息、反思、恢复", reversed: "焦躁、无法休息、逃避" },
+                { name: "宝剑5", upright: "冲突、胜利、代价", reversed: "和解、逃避、反思" },
+                { name: "宝剑6", upright: "过渡、疗愈、前行", reversed: "滞留、无法放手、回退" },
+                { name: "宝剑7", upright: "策略、隐秘、逃避", reversed: "暴露、坦白、重新评估" },
+                { name: "宝剑8", upright: "束缚、限制、迷茫", reversed: "释放、突破、清晰" },
+                { name: "宝剑9", upright: "焦虑、噩梦、过度担忧", reversed: "释怀、希望、恢复" },
+                { name: "宝剑10", upright: "终结、谷底、释放", reversed: "复苏、重建、抗拒结束" },
+                { name: "宝剑侍从", upright: "警觉、分析、讯息", reversed: "轻率、谣言、缺乏准备" },
+                { name: "宝剑骑士", upright: "果决、行动、冲锋", reversed: "鲁莽、冲突、失控" },
+                { name: "宝剑皇后", upright: "洞察、独立、智慧", reversed: "冷酷、孤立、刻薄" },
+                { name: "宝剑国王", upright: "公正、权威、理性", reversed: "专制、操控、冷酷" },
+                { name: "星币1", upright: "财富、稳定、新机会", reversed: "浪费、错失、不稳定" },
+                { name: "星币2", upright: "平衡、弹性、多任务", reversed: "失衡、超载、混乱" },
+                { name: "星币3", upright: "合作、技艺、成长", reversed: "散漫、缺乏协调、质量差" },
+                { name: "星币4", upright: "保守、掌控、安全", reversed: "吝啬、失控、失去" },
+                { name: "星币5", upright: "匮乏、孤立、困顿", reversed: "援助、重建、希望" },
+                { name: "星币6", upright: "给予、接受、平衡", reversed: "施舍、不平等、贪婪" },
+                { name: "星币7", upright: "等待、评估、耐心", reversed: "焦虑、失望、投资失败" },
+                { name: "星币8", upright: "勤奋、专注、精进", reversed: "怠惰、重复、缺乏热情" },
+                { name: "星币9", upright: "独立、享受、成果", reversed: "依赖、挥霍、不安" },
+                { name: "星币10", upright: "传承、稳定、家族", reversed: "纷争、遗产问题、崩塌" },
+                { name: "星币侍从", upright: "学习、务实、消息", reversed: "怠惰、坏消息、缺乏计划" },
+                { name: "星币骑士", upright: "坚持、责任、保守", reversed: "僵化、拖延、缺乏动力" },
+                { name: "星币皇后", upright: "滋养、务实、丰盛", reversed: "忽视、混乱、依赖" },
+                { name: "星币国王", upright: "财富、稳重、成功", reversed: "贪婪、腐败、僵化" }
+            ];
+
+            // ============================================================
+            // 工具函数
+            // ============================================================
+            function getLunarInfo(d) {
+                var b = new Date(1900, 0, 1);
+                var f = Math.floor((d - b) / 86400000);
+                var g = f % 10;
+                var h = f % 12;
+                var i = d.getMonth() + 1;
+                var j = (i + 1) % 12;
+                return {
+                    dayGan: TIAN_GAN[(g + 10) % 10],
+                    dayZhi: DI_ZHI_LIST[(h + 12) % 12],
+                    yueJian: DI_ZHI_LIST[j],
+                    riChen: DI_ZHI_LIST[(h + 12) % 12]
+                };
+            }
+
+            function generateLiuYaoPan(nums, ben) {
+                var g = EIGHT_GONG[ben];
+                if (!g) return null;
+                var gong = g.gong,
+                    wx = g.gongWuXing,
+                    shi = g.shi,
+                    ying = shi <= 3 ? shi + 3 : shi - 3;
+                var lunar = getLunarInfo(new Date());
+                var dz = DI_ZHI_MAP[gong];
+                if (!dz) return null;
+                var yp = [],
+                    names = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
+                for (var i = 0; i < 6; i++) {
+                    var p = i + 1,
+                        num = nums[i];
+                    var isYang = (num === 7 || num === 9);
+                    var isChange = (num === 6 || num === 9);
+                    var symbol = isYang ? "⚊" : "⚋";
+                    var ytype = isYang ? "阳" : "阴";
+                    var dzhi = dz[i];
+                    var dwx = DI_ZHI_WUXING[dzhi];
+                    var liuQin = "";
+                    var rel = WU_XING_SHENG_KE[wx];
+                    if (dwx === wx) liuQin = "兄弟";
+                    else if (rel.beiSheng === dwx) liuQin = "父母";
+                    else if (rel.beiKe === dwx) liuQin = "官鬼";
+                    else if (rel.sheng === dwx) liuQin = "子孙";
+                    else if (rel.ke === dwx) liuQin = "妻财";
+                    var sy = "";
+                    if (p === shi) sy = "世";
+                    if (p === ying) sy = "应";
+                    yp.push({
+                        pos: p,
+                        name: names[i],
+                        num: num,
+                        yaoSymbol: symbol,
+                        yaoType: ytype,
+                        isChange: isChange,
+                        diZhi: dzhi,
+                        diZhiWx: dwx,
+                        liuQin: liuQin,
+                        shiYing: sy,
+                        isShi: p === shi,
+                        isYing: p === ying
+                    });
+                }
+                var dg = lunar.dayGan;
+                var startIdx = LIU_SHEN_START[dg] || 0;
+                for (var i = 0; i < 6; i++) {
+                    yp[i].liuShen = LIU_SHEN[(startIdx + i) % 6];
+                }
+                return {
+                    yaoPan: yp,
+                    gongName: gong,
+                    gongWuXing: wx,
+                    shiYao: shi,
+                    yingYao: ying,
+                    lunar: lunar,
+                    timeStr: new Date().toLocaleString()
+                };
+            }
+
+            function renderPaiPanTable(pd) {
+                if (!pd) return '<p style="text-align:center;opacity:0.6;">⚠️ 此卦暂不支持六爻排盘</p>';
+                var yp = pd.yaoPan;
+                var th = '<div class="time-info"><span>🕒 起卦时间：' + pd.timeStr + '</span><span>🌙 月建：' + pd.lunar
+                    .yueJian + '</span><span>☀️ 日辰：' + pd.lunar.dayGan + pd.lunar.dayZhi + '</span><span>🏛️ 卦宫：' +
+                    pd.gongName + '宫（' + pd.gongWuXing + '）</span></div>';
+                var tb = '<div class="pai-pan-table-wrap"><table class="pai-pan-table"><thead><tr><th>爻位</th><th>阴阳</th><th>地支</th><th>五行</th><th>六亲</th><th>六神</th><th>世应</th></tr></thead><tbody>';
+                for (var i = 5; i >= 0; i--) {
+                    var y = yp[i],
+                        rc = "",
+                        lc = "";
+                    if (y.isShi) rc = "shi-row";
+                    if (y.isYing) rc = "ying-row";
+                    switch (y.liuQin) {
+                        case "官鬼":
+                            lc = "liuqin-guan";
+                            break;
+                        case "妻财":
+                            lc = "liuqin-cai";
+                            break;
+                        case "父母":
+                            lc = "liuqin-fu";
+                            break;
+                        case "子孙":
+                            lc = "liuqin-zi";
+                            break;
+                        case "兄弟":
+                            lc = "liuqin-xiong";
+                            break;
+                    }
+                    var cm = y.isChange ? " 🔄" : "";
+                    var sm = y.shiYing ? '<span style="color:' + (y.isShi ? 'var(--shi-color)' : 'var(--ying-color)') +
+                        ';font-weight:900;">' + y.shiYing + '</span>' : "";
+                    tb += '<tr class="' + rc + '"><td>' + y.name + cm + '</td><td>' + y.yaoSymbol + ' ' + y.yaoType +
+                        '</td><td>' + y.diZhi + '</td><td>' + y.diZhiWx + '</td><td class="' + lc + '">' + y.liuQin +
+                        '</td><td>' + y.liuShen + '</td><td>' + sm + '</td></tr>';
+                }
+                tb += '</tbody></table></div>';
+                return th + tb;
+            }
+
+            function generatePaiPanText(pd) {
+                if (!pd) return "";
+                var yp = pd.yaoPan;
+                var t = "\n【起卦时间】" + pd.timeStr + "\n【月建】" + pd.lunar.yueJian + "　【日辰】" + pd.lunar.dayGan + pd
+                    .lunar.dayZhi + "\n【卦宫】" + pd.gongName + "宫（" + pd.gongWuXing + "）\n\n";
+                for (var i = 5; i >= 0; i--) {
+                    var y = yp[i],
+                        cm = y.isChange ? "【变】" : "",
+                        sm = y.shiYing ? "  ◈ " + y.shiYing : "";
+                    t += "● " + y.name + cm + "\n   阴阳：" + y.yaoSymbol + y.yaoType + "\n   地支：" + y.diZhi + "（五行：" +
+                        y.diZhiWx + "）\n   六亲：" + y.liuQin + "\n   六神：" + y.liuShen + sm + "\n\n";
+                }
+                t += "——————————————\n";
+                return t;
+            }
+
+            function computeGua(nums) {
+                var b = "",
+                    c = [];
+                for (var i = 0; i < 6; i++) {
+                    var v = nums[i];
+                    b += (v === 7 || v === 9) ? "1" : "0";
+                    if (v === 6 || v === 9) c.push(i + 1);
+                }
+                var ben = XIAN_TIAN_MAP.get(b) || "火水未济";
+                var arr = b.split('');
+                for (var p = 0; p < c.length; p++) {
+                    arr[c[p] - 1] = arr[c[p] - 1] === '1' ? '0' : '1';
+                }
+                var zhi = XIAN_TIAN_MAP.get(arr.join('')) || "火水未济";
+                return { ben: ben, zhi: zhi, changes: c, benBinary: b };
+            }
+
+            function drawCards(num) {
+                var d = [];
+                for (var i = 0; i < TAROT_DECK.length; i++) d.push(TAROT_DECK[i]);
+                for (var i = d.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var temp = d[i];
+                    d[i] = d[j];
+                    d[j] = temp;
+                }
+                var result = [];
+                for (var i = 0; i < num; i++) {
+                    var c = d[i];
+                    result.push({
+                        name: c.name,
+                        upright: c.upright,
+                        reversed: c.reversed,
+                        isReversed: Math.random() > 0.5
+                    });
+                }
+                return result;
+            }
+
+            function renderTarotResult(spreadKey, cards) {
+                var s = SPREADS[spreadKey];
+                if (!s || cards.length !== s.cards) return '<p>抽牌出错，请重试</p>';
+                var h = '<div style="text-align:center;font-weight:700;font-size:1.2rem;margin-bottom:1rem;">🃏 ' + s.name +
+                    '</div>';
+                for (var i = 0; i < cards.length; i++) {
+                    var c = cards[i],
+                        pos = s.positions[i] || '位置' + (i + 1);
+                    var rev = c.isReversed ? '<span class="reversed-badge">逆位</span>' :
+                        '<span class="upright-badge">正位</span>';
+                    var meaning = c.isReversed ? c.reversed : c.upright;
+                    h += '<div class="tarot-card-item"><div class="position-label">' + pos +
+                        '</div><div class="card-name">' + c.name + ' ' + rev +
+                        '</div><div style="margin-top:0.3rem;font-size:0.80rem;opacity:0.75;">' + meaning +
+                        '</div></div>';
+                }
+                return h;
+            }
+
+            function generateTarotText(spreadKey, cards) {
+                var s = SPREADS[spreadKey];
+                if (!s || cards.length !== s.cards) return "";
+                var t = "问题：\n——————————————\n";
+                t += "🃏 " + s.name + "\n";
+                for (var i = 0; i < cards.length; i++) {
+                    var c = cards[i],
+                        pos = s.positions[i] || '位置' + (i + 1);
+                    var rev = c.isReversed ? "逆位" : "正位";
+                    t += "● " + pos + "：" + c.name + "（" + rev + "）\n";
+                }
+                t += "——————————————\n";
+                t += "【每解一个问题的时候，不要把上一个问题带入到下一个问题上去，不要把主观问题带入这个客观的解牌/卦中】\n";
+                t += "——————————————\n";
+                return t;
+            }
+
+            // ============================================================
+            // 全局状态
+            // ============================================================
+            var currentMode = "yijing";
+            var currentNumbers = [7, 7, 7, 7, 7, 7];
+            var currentIntent = "quick";
+            var currentSpread = "single";
+            var labels = ["初爻·根基", "二爻·自身", "三爻·过渡", "四爻·辅助", "五爻·核心", "上爻·结局"];
+            var icons = ["fa-dice-one", "fa-dice-two", "fa-dice-three", "fa-dice-four", "fa-dice-five", "fa-dice-six"];
+            var SITE_TIP = '<p><strong>网站提示</strong>：本推演仅提供卦象、排盘、牌面参考，不作为决策依据。如需专业解读，请带着结果咨询专业人士。</p><p>不必过分在意"吉凶"，不妨把它当作一面观察自我、提醒方向的"心镜"。专注当下、看清自己，远比执着结果更有意义。</p><p style="color:var(--highlight); margin-top:0.5rem;">维心亨，行有尚。</p>';
+
+            var spreadPanel = document.getElementById('spreadPanel');
+            var historyPanel = document.getElementById('historyPanel');
+            var spreadOpen = false;
+
+            // ============================================================
+            // 牌阵顶部提示条：16种列表 + 复制全部
+            // ============================================================
+            var spreadTip = document.getElementById('spreadTip');
+            if (spreadTip) {
+                spreadTip.addEventListener('click', function() {
+                    var allSpreadNames = Object.keys(SPREADS).map(function(k) { return SPREADS[k].name; });
+                    var listHtml = allSpreadNames.join(' · ');
+                    var content =
+                        '<p><strong>📐 小霓虹为你准备了 16 种塔罗牌阵</strong>，覆盖日常灵感、关系分析、人生方向、事业决策等多个场景：</p>' +
+                        '<p style="background:rgba(0,0,0,0.2);padding:0.8rem;border-radius:0.8rem;font-size:0.85rem;line-height:1.8;">' +
+                        listHtml +
+                        '</p>' +
+                        '<p style="font-size:0.85rem;color:var(--text-dim);">如果不确定该用哪个牌阵，可以简单描述你的问题，让 AI 或专业人士帮你推荐合适的牌阵，再回到这里找到对应的那一组。</p>' +
+                        '<p style="font-size:0.85rem;color:var(--text-dim);">下方点击「复制牌阵列表」，方便你随时查看或咨询。</p>';
+                    showModal('📐 牌阵选择指南', content, function() {
+                        var names = Object.keys(SPREADS).map(function(k) { return SPREADS[k].name; });
+                        var text = "📐 塔罗牌阵列表（共16种）\n——————————————\n" + names.join("\n") +
+                        "\n——————————————\n";
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(text).then(function() {
+                                showToast("✅ 牌阵列表已复制");
+                            }).catch(function() { fallbackCopy(text); });
+                        } else { fallbackCopy(text); }
+                    }, '复制牌阵列表');
+                });
+            }
+
+            // ============================================================
+            // ★★ 核心修复：面板开闭 — 控制 display，有结果时彻底消失 ★★
+            // ============================================================
+            function openSpreadPanel() {
+                if (spreadPanel) {
+                    spreadPanel.style.display = 'block';
+                    void spreadPanel.offsetHeight;
+                    spreadPanel.classList.add('open');
+                }
+                spreadOpen = true;
+            }
+
+            function closeSpreadPanel() {
+                if (spreadPanel) {
+                    spreadPanel.classList.remove('open');
+                    spreadPanel.style.display = 'none';
+                }
+                spreadOpen = false;
+            }
+
+            function toggleHistoryPanel() {
+                if (historyPanel) historyPanel.classList.toggle('open');
+                renderHistory();
+            }
+
+            function closeHistoryPanel() {
+                if (historyPanel) historyPanel.classList.remove('open');
+            }
+
+            // ============================================================
+            // Toast
+            // ============================================================
+            function showToast(msg) {
+                var div = document.createElement('div');
+                div.className = 'toast-msg';
+                div.innerText = msg;
+                document.body.appendChild(div);
+                setTimeout(function() { div.remove(); }, 2000);
+            }
+
+            function fallbackCopy(text) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast("✅ 已复制");
+                } catch (e) {
+                    alert("请手动复制：\n\n" + text);
+                }
+                document.body.removeChild(ta);
+            }
+
+            // ============================================================
+            // 模态框
+            // ============================================================
+            function showModal(title, content, copyFn, copyLabel) {
+                var overlay = document.getElementById('modalOverlay');
+                var titleEl = document.getElementById('modalTitle');
+                var contentEl = document.getElementById('modalContent');
+                if (!overlay || !titleEl || !contentEl) return;
+
+                titleEl.innerHTML = title;
+
+                var actionsHtml = '';
+                if (copyFn) {
+                    var label = copyLabel || '复制';
+                    actionsHtml = '<div class="modal-actions"><button class="modal-close" id="modalCloseBtn">关闭</button><button class="copy-btn" id="modalCopyBtn"><i class="fas fa-copy"></i> ' + label + '</button></div>';
+                } else {
+                    actionsHtml = '<div class="modal-actions"><button class="modal-close" id="modalCloseBtn">关闭</button></div>';
+                }
+                contentEl.innerHTML = content + actionsHtml;
+                overlay.classList.add('active');
+
+                var closeBtn = document.getElementById('modalCloseBtn');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', function() { overlay.classList.remove('active'); });
+                }
+                var copyBtn = document.getElementById('modalCopyBtn');
+                if (copyBtn && copyFn) {
+                    copyBtn.addEventListener('click', function() { copyFn(); });
+                }
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === overlay) overlay.classList.remove('active');
+                });
+            }
+
+            // ============================================================
+            // 关闭按钮绑定
+            // ============================================================
+            function clearYijingResult() {
+                var el = document.getElementById('yijingResultArea');
+                if (!el) return;
+                el.innerHTML =
+                    '<button class="result-close-btn" id="yijingResultCloseBtn" style="display:none;" title="关闭结果">✕</button><div style="text-align:center; opacity:0.6; padding:0.8rem 0;"><i class="fas fa-arrow-up"></i> 点击摇卦，窥见天机 <i class="fas fa-arrow-down"></i></div>';
+                bindYijingCloseBtn();
+            }
+
+            function clearTarotResult() {
+                var el = document.getElementById('tarotResultArea');
+                if (!el) return;
+                el.innerHTML =
+                    '<button class="result-close-btn" id="tarotResultCloseBtn" style="display:none;" title="关闭结果">✕</button><div style="text-align:center; opacity:0.6; padding:0.8rem 0;"><i class="fas fa-arrow-up"></i> 选择牌阵，点击抽牌 <i class="fas fa-arrow-down"></i></div>';
+                bindTarotCloseBtn();
+            }
+
+            function bindYijingCloseBtn() {
+                var b = document.getElementById('yijingResultCloseBtn');
+                if (b) b.addEventListener('click', clearYijingResult);
+            }
+
+            function bindTarotCloseBtn() {
+                var b = document.getElementById('tarotResultCloseBtn');
+                if (b) b.addEventListener('click', clearTarotResult);
+            }
+
+            // ============================================================
+            // 牌阵渲染 — ⓘ 显示单张牌阵说明
+            // ============================================================
+            function renderSpreadButtons(intentKey) {
+                var container = document.getElementById('spreadSubgroup');
+                if (!container) return;
+                var keys = INTENT_GROUPS[intentKey] || INTENT_GROUPS['quick'];
+                var html = '';
+                for (var i = 0; i < keys.length; i++) {
+                    var key = keys[i],
+                        spread = SPREADS[key];
+                    if (!spread) continue;
+                    var activeClass = (key === currentSpread) ? ' active' : '';
+                    html += '<button class="spread-btn' + activeClass + '" data-spread="' + key + '">' + spread.name +
+                        ' <span class="info-dot" data-spread="' + key + '" title="查看说明">ⓘ</span></button>';
+                }
+                container.innerHTML = html;
+                var btns = container.querySelectorAll('.spread-btn');
+                for (var i = 0; i < btns.length; i++) {
+                    btns[i].addEventListener('click', function() {
+                        if (this.dataset.spread) {
+                            currentSpread = this.dataset.spread;
+                            var all = container.querySelectorAll('.spread-btn');
+                            for (var j = 0; j < all.length; j++) { all[j].classList.remove('active'); }
+                            this.classList.add('active');
+                        }
+                    });
+                }
+
+                var dots = container.querySelectorAll('.info-dot');
+                for (var i = 0; i < dots.length; i++) {
+                    dots[i].addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        var key = this.dataset.spread;
+                        var info = SPREAD_INFO[key];
+                        if (info) {
+                            var spreadName = SPREADS[key] ? SPREADS[key].name : key;
+                            var content =
+                                '<p><strong>📐 ' + spreadName + '</strong></p>' +
+                                '<p><strong>✅ 能干啥</strong><br>' + info.can + '</p>' +
+                                '<p><strong>❌ 不太能干啥</strong><br>' + info.cant + '</p>' +
+                                '<p><strong>📌 基本上能干啥</strong><br>' + info.basically + '</p>';
+                            showModal('🃏 ' + spreadName, content);
+                        }
+                    });
+                }
+
+                if (!spreadOpen) openSpreadPanel();
+            }
+
+            // ============================================================
+            // 历史记录徽章
+            // ============================================================
+            function updateHistoryBadges() {
+                var yH = JSON.parse(localStorage.getItem('yijing_history') || '[]');
+                var tH = JSON.parse(localStorage.getItem('tarot_history') || '[]');
+                var total = yH.length + tH.length;
+                var b1 = document.getElementById('historyBadge');
+                var b2 = document.getElementById('tarotHistoryBadge');
+                if (total > 0) {
+                    if (b1) { b1.style.display = 'inline-block';
+                        b1.textContent = total; }
+                    if (b2) { b2.style.display = 'inline-block';
+                        b2.textContent = total; }
+                } else {
+                    if (b1) b1.style.display = 'none';
+                    if (b2) b2.style.display = 'none';
+                }
+            }
+
+            // ============================================================
+            // 六爻
+            // ============================================================
+            function renderYijingInputs() {
+                var grid = document.getElementById('yaoGrid');
+                if (!grid) return;
+                grid.innerHTML = '';
+                for (var i = 0; i < 6; i++) {
+                    var row = document.createElement('div');
+                    row.className = 'yao-row';
+                    row.setAttribute('data-yao-idx', i);
+                    row.innerHTML = '<span class="yao-label"><i class="fas ' + icons[i] + '"></i> ' + labels[i] +
+                        '</span><input type="number" class="yao-input" data-idx="' + i + '" value="' + currentNumbers[
+                            i] + '" min="6" max="9" step="1">';
+                    row.addEventListener('click', function(e) {
+                        if (e.target.tagName === 'INPUT') return;
+                        var idx = parseInt(this.getAttribute('data-yao-idx'));
+                        var num = currentNumbers[idx];
+                        var desc = "";
+                        if (num === 6) desc = "老阴（变）";
+                        else if (num === 7) desc = "少阳";
+                        else if (num === 8) desc = "少阴";
+                        else desc = "老阳（变）";
+                        var posName = idx === 0 ? "根基位" : idx === 1 ? "自身位" : idx === 2 ? "过渡位" : idx === 3 ?
+                            "辅助位" : idx === 4 ? "核心位" : "结局位";
+                        showModal("📌 " + labels[idx], labels[idx] + "：" + desc + "。" + posName + "，" + (num ===
+                            6 || num === 9 ? "此爻会变动。" : "此爻不变。"));
+                    });
+                    grid.appendChild(row);
+                }
+                var inputs = document.querySelectorAll('.yao-input');
+                for (var i = 0; i < inputs.length; i++) {
+                    inputs[i].addEventListener('change', function(e) {
+                        var idx = parseInt(this.dataset.idx);
+                        var v = parseInt(this.value);
+                        if (isNaN(v)) v = 7;
+                        v = Math.min(9, Math.max(6, v));
+                        currentNumbers[idx] = v;
+                        this.value = v;
+                        e.stopPropagation();
+                    });
+                    inputs[i].addEventListener('click', function(e) { e.stopPropagation(); });
+                }
+            }
+
+            function showYijingResult() {
+                var res = computeGua(currentNumbers);
+                var benSymbols = res.benBinary.split('').map(function(b, i) {
+                    var s = b === '1' ? '⚊' : '⚋';
+                    for (var k = 0; k < res.changes.length; k++) {
+                        if (res.changes[k] === i + 1) return '<span class="highlight">' + s + '</span>';
+                    }
+                    return s;
+                }).join('');
+                var zhiBinary = res.benBinary.split('');
+                for (var p = 0; p < res.changes.length; p++) {
+                    zhiBinary[res.changes[p] - 1] = zhiBinary[res.changes[p] - 1] === '1' ? '0' : '1';
+                }
+                var zhiSymbols = zhiBinary.map(function(b) { return b === '1' ? '⚊' : '⚋'; }).join('');
+                var changeText = res.changes.length ? res.changes.join("、") : "无";
+                var pd = generateLiuYaoPan(currentNumbers, res.ben);
+                var paiPanHtml = pd ? renderPaiPanTable(pd) :
+                    '<p style="text-align:center;opacity:0.6;">⚠️ 此卦暂不支持六爻排盘</p>';
+                var html = '<button class="result-close-btn" id="yijingResultCloseBtn" title="关闭结果">✕</button><div class="gua-badge"><span>' +
+                    res.ben + '</span> <i class="fas fa-arrow-right"></i> <span>' + res.zhi +
+                    '</span></div><div class="yao-visual">' + benSymbols + ' ' + (res.changes.length ? '→ ' +
+                        zhiSymbols : '') +
+                    '</div><div style="text-align:center; margin-bottom:0.5rem; color:var(--text-dim);"><strong>⚡ 变爻位置：' +
+                    changeText + '</strong></div>' + paiPanHtml +
+                    '<div style="text-align:center; margin-top: 0.8rem;"><button class="copy-btn" id="copyYijingBtn"><i class="fas fa-copy"></i> 复制卦象+排盘信息</button></div>';
+                var el = document.getElementById('yijingResultArea');
+                if (el) {
+                    el.innerHTML = html;
+                    bindYijingCloseBtn();
+                    var cb = document.getElementById('copyYijingBtn');
+                    if (cb) cb.addEventListener('click', function() {
+                        copyYijingInfo(res.ben, res.zhi, res.changes, pd);
+                    });
+                }
+                saveYijingHistory(currentNumbers, res.ben, res.zhi, res.changes);
+                showModal("📜 心镜", SITE_TIP);
+                if (spreadOpen) closeSpreadPanel();
+            }
+
+            function copyYijingInfo(ben, zhi, changes, pd) {
+                var text = "问题：\n——————————————\n";
+                text += "·本卦：" + ben + "\n·之卦：" + zhi + "\n·变爻位置：" + (changes.length ? changes.join("、") : "无") + "\n";
+                if (pd) text += generatePaiPanText(pd);
+                text += "——————————————\n";
+                text += "【每解一个问题的时候，不要把上一个问题带入到下一个问题上去，不要把主观问题带入这个客观的解牌/卦中】\n";
+                text += "——————————————\n";
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(function() {
+                        showToast("✅ 卦象+排盘信息已复制");
+                    }).catch(function() { fallbackCopy(text); });
+                } else { fallbackCopy(text); }
+            }
+
+            function randomYijing() {
+                for (var i = 0; i < 6; i++) currentNumbers[i] = Math.floor(Math.random() * 4) + 6;
+                renderYijingInputs();
+                clearYijingResult();
+                showToast("✅ 已生成随机数字，点击「推演卦象」查看结果");
+            }
+
+            // ============================================================
+            // 塔罗
+            // ============================================================
+            function drawTarotCards() {
+                var spread = SPREADS[currentSpread];
+                var cards = drawCards(spread.cards);
+                var html = '<button class="result-close-btn" id="tarotResultCloseBtn" title="关闭结果">✕</button>' +
+                    renderTarotResult(currentSpread, cards);
+                html +=
+                    '<div style="text-align:center; margin-top: 0.8rem;"><button class="copy-btn" id="copyTarotBtn"><i class="fas fa-copy"></i> 复制牌阵信息</button></div>';
+                var el = document.getElementById('tarotResultArea');
+                if (el) {
+                    el.innerHTML = html;
+                    bindTarotCloseBtn();
+                    var cb = document.getElementById('copyTarotBtn');
+                    if (cb) cb.addEventListener('click', function() {
+                        copyTarotInfo(currentSpread, cards);
+                    });
+                }
+                saveTarotHistory(currentSpread, cards);
+                showModal("📜 心镜", SITE_TIP);
+                // ★★ 抽牌后强制关闭牌阵面板，彻底消失 ★★
+                closeSpreadPanel();
+            }
+
+            function copyTarotInfo(spreadKey, cards) {
+                var text = generateTarotText(spreadKey, cards);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(function() {
+                        showToast("✅ 牌阵信息已复制");
+                    }).catch(function() { fallbackCopy(text); });
+                } else { fallbackCopy(text); }
+            }
+
+            // ============================================================
+            // 历史记录存储
+            // ============================================================
+            function saveYijingHistory(nums, ben, zhi, changes) {
+                var h = JSON.parse(localStorage.getItem('yijing_history') || '[]');
+                h.unshift({
+                    time: new Date().toLocaleString(),
+                    nums: nums.join(','),
+                    numsArray: nums.slice(),
+                    ben: ben,
+                    zhi: zhi,
+                    changes: changes.join(',')
+                });
+                if (h.length > 30) h.pop();
+                localStorage.setItem('yijing_history', JSON.stringify(h));
+                renderHistory();
+                updateHistoryBadges();
+            }
+
+            function saveTarotHistory(spreadKey, cards) {
+                var h = JSON.parse(localStorage.getItem('tarot_history') || '[]');
+                var saved = [];
+                for (var i = 0; i < cards.length; i++) {
+                    var c = cards[i];
+                    saved.push({ name: c.name, upright: c.upright, reversed: c.reversed, isReversed: c.isReversed });
+                }
+                h.unshift({
+                    time: new Date().toLocaleString(),
+                    spread: spreadKey,
+                    spreadName: SPREADS[spreadKey].name,
+                    cards: saved
+                });
+                if (h.length > 30) h.pop();
+                localStorage.setItem('tarot_history', JSON.stringify(h));
+                renderHistory();
+                updateHistoryBadges();
+            }
+
+            function renderHistory() {
+                var container = document.getElementById('historyList');
+                if (!container) return;
+                var yH = JSON.parse(localStorage.getItem('yijing_history') || '[]');
+                var tH = JSON.parse(localStorage.getItem('tarot_history') || '[]');
+                if (yH.length === 0 && tH.length === 0) {
+                    container.innerHTML = '<div style="padding:1rem;text-align:center;opacity:0.6;">✨ 暂无占卜记录</div>';
+                    return;
+                }
+                var all = [];
+                for (var i = 0; i < yH.length; i++) {
+                    all.push({ time: yH[i].time, nums: yH[i].nums, ben: yH[i].ben, zhi: yH[i].zhi, type: 'yijing',
+                        numsArray: yH[i].numsArray, changes: yH[i].changes });
+                }
+                for (var i = 0; i < tH.length; i++) {
+                    all.push({ time: tH[i].time, spreadName: tH[i].spreadName, type: 'tarot', spread: tH[i].spread,
+                        cards: tH[i].cards });
+                }
+                all.sort(function(a, b) { return new Date(b.time) - new Date(a.time); });
+                var html = '';
+                for (var i = 0; i < all.length; i++) {
+                    var r = all[i];
+                    if (r.type === 'yijing') {
+                        html += '<div class="history-item" data-history-index="' + i + '" data-type="yijing"><span>☯ ' +
+                            r.time + '</span><span>' + r.nums + ' → ' + r.ben + '之' + r.zhi + '</span></div>';
+                    } else {
+                        html += '<div class="history-item" data-history-index="' + i + '" data-type="tarot"><span>🃏 ' +
+                            r.time + '</span><span>' + r.spreadName + '</span></div>';
+                    }
+                }
+                container.innerHTML = html;
+
+                var items = container.querySelectorAll('.history-item');
+                for (var i = 0; i < items.length; i++) {
+                    items[i].addEventListener('click', function() {
+                        var idx = parseInt(this.dataset.historyIndex);
+                        var type = this.dataset.type;
+                        var yH = JSON.parse(localStorage.getItem('yijing_history') || '[]');
+                        var tH = JSON.parse(localStorage.getItem('tarot_history') || '[]');
+                        var all = [];
+                        for (var j = 0; j < yH.length; j++) {
+                            all.push({
+                                time: yH[j].time,
+                                nums: yH[j].nums,
+                                numsArray: yH[j].numsArray,
+                                ben: yH[j].ben,
+                                zhi: yH[j].zhi,
+                                changes: yH[j].changes,
+                                type: 'yijing'
+                            });
+                        }
+                        for (var j = 0; j < tH.length; j++) {
+                            all.push({
+                                time: tH[j].time,
+                                spread: tH[j].spread,
+                                spreadName: tH[j].spreadName,
+                                cards: tH[j].cards,
+                                type: 'tarot'
+                            });
+                        }
+                        all.sort(function(a, b) { return new Date(b.time) - new Date(a.time); });
+                        var record = all[idx];
+                        if (!record) return;
+
+                        if (record.type === 'yijing') {
+                            var na = record.numsArray;
+                            if (!na && record.nums) na = record.nums.split(',').map(Number);
+                            var ns = na ? na.join('、') : record.nums;
+                            var cs = record.changes || '无';
+                            var pd = generateLiuYaoPan(na, record.ben);
+                            var ph = pd ? renderPaiPanTable(pd) : "";
+                            var detailHtml = '<p><strong>🕒 时间</strong><br>' + record.time +
+                                '</p><p><strong>🎲 六爻数字</strong><br>' + ns +
+                                '</p><p><strong>☯ 本卦：' + record.ben + '  →  🔮 之卦：' + record.zhi +
+                                '</strong></p><p><strong>⚡ 变爻位置：</strong>' + cs + '</p>' + ph;
+                            showModal('📜 过往卦例详情', detailHtml, function() {
+                                var text = "问题：\n——————————————\n";
+                                text += "【过往卦例】\n🕒 " + record.time + "\n🎲 " + ns + "\n☯ " + record
+                                    .ben + " → " + record.zhi + "\n⚡ " + cs + "\n";
+                                if (pd) text += generatePaiPanText(pd);
+                                text += "——————————————\n";
+                                text += "【每解一个问题的时候，不要把上一个问题带入到下一个问题上去，不要把主观问题带入这个客观的解牌/卦中】\n";
+                                text += "——————————————\n";
+                                if (navigator.clipboard && navigator.clipboard.writeText) {
+                                    navigator.clipboard.writeText(text).then(function() {
+                                        showToast("✅ 卦例已复制");
+                                    }).catch(function() { fallbackCopy(text); });
+                                } else { fallbackCopy(text); }
+                            }, '复制卦例');
+                        } else {
+                            var cards = record.cards;
+                            var processed = [];
+                            for (var j = 0; j < cards.length; j++) {
+                                var c = cards[j];
+                                if (c.isReversed === undefined) c.isReversed = false;
+                                processed.push(c);
+                            }
+                            var detailHtml = '<p><strong>🕒 时间</strong><br>' + record.time +
+                                '</p><p><strong>🃏 牌阵</strong><br>' + record.spreadName + '</p>';
+                            detailHtml += renderTarotResult(record.spread, processed);
+                            showModal('📜 过往牌阵详情', detailHtml, function() {
+                                var text = generateTarotText(record.spread, processed);
+                                if (navigator.clipboard && navigator.clipboard.writeText) {
+                                    navigator.clipboard.writeText(text).then(function() {
+                                        showToast("✅ 牌阵已复制");
+                                    }).catch(function() { fallbackCopy(text); });
+                                } else { fallbackCopy(text); }
+                            }, '复制牌阵');
+                        }
+                    });
+                }
+            }
+
+            function clearHistory() {
+                localStorage.removeItem('yijing_history');
+                localStorage.removeItem('tarot_history');
+                renderHistory();
+                updateHistoryBadges();
+                showToast("✅ 历史记录已清空");
+            }
+
+            // ============================================================
+            // 模式切换 — 核心修复：控制牌阵面板显隐
+            // ============================================================
+            function switchMode(mode) {
+                currentMode = mode;
+                var yp = document.getElementById('yijingPanel');
+                var tp = document.getElementById('tarotPanel');
+                if (yp) yp.style.display = mode === 'yijing' ? 'block' : 'none';
+                if (tp) tp.style.display = mode === 'tarot' ? 'block' : 'none';
+                var mb1 = document.getElementById('modeYijingBtn');
+                var mb2 = document.getElementById('modeTarotBtn');
+                if (mb1) { if (mode === 'yijing') mb1.classList.add('active');
+                    else mb1.classList.remove('active'); }
+                if (mb2) { if (mode === 'tarot') mb2.classList.add('active');
+                    else mb2.classList.remove('active'); }
+                closeHistoryPanel();
+
+                // ===== 核心修复 =====
+                var spreadPanel = document.getElementById('spreadPanel');
+                if (mode === 'yijing') {
+                    // 六爻模式：永久隐藏牌阵面板
+                    if (spreadPanel) {
+                        spreadPanel.style.display = 'none';
+                        spreadPanel.classList.remove('open');
+                    }
+                } else {
+                    // 塔罗模式：显示牌阵面板并自动展开
+                    if (spreadPanel) {
+                        spreadPanel.style.display = 'block';
+                        // 重新渲染当前意图对应的牌阵按钮
+                        renderSpreadButtons(currentIntent);
+                        // 自动打开面板
+                        openSpreadPanel();
+                    }
+                }
+
+                if (mode === 'yijing') { clearTarotResult(); } else { clearYijingResult(); }
+            }
+
+            // ============================================================
+            // 主题
+            // ============================================================
+            function initTheme() {
+                var saved = localStorage.getItem('park_theme') || 'default';
+                if (saved === 'tiger') { saved = 'default';
+                    localStorage.setItem('park_theme', 'default'); }
+                document.body.classList.add('theme-' + saved);
+                var dots = document.querySelectorAll('.theme-dot');
+                for (var i = 0; i < dots.length; i++) {
+                    dots[i].addEventListener('click', function() {
+                        var t = this.dataset.theme;
+                        document.body.className = '';
+                        document.body.classList.add('theme-' + t);
+                        localStorage.setItem('park_theme', t);
+                    });
+                }
+            }
+
+            // ============================================================
+            // 粒子动画
+            // ============================================================
+            var canvas = document.getElementById('particleCanvas');
+            var ctx = canvas ? canvas.getContext('2d') : null;
+            var particles = [];
+
+            function resizeCanvas() {
+                if (!canvas) return;
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            var PARTICLE_COUNT = isMobile ? 30 : 70;
+
+            function initParticles() {
+                particles = [];
+                for (var i = 0; i < PARTICLE_COUNT; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        r: Math.random() * 3 + 1,
+                        type: Math.random() > 0.7 ? 'eye' : 'star',
+                        speed: 0.2 + Math.random() * 0.5
+                    });
+                }
+            }
+
+            function drawParticles() {
+                if (!ctx) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (var i = 0; i < particles.length; i++) {
+                    var p = particles[i];
+                    if (p.type === 'star') {
+                        ctx.fillStyle = '#fff9e6';
+                        ctx.shadowColor = '#ffdd55';
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = '#ff3b9a';
+                        ctx.shadowColor = '#ff00aa';
+                        ctx.font = (p.r * 8) + 'px "Segoe UI Emoji"';
+                        ctx.fillText('👁️', p.x - 10, p.y - 5);
+                    }
+                    p.y += p.speed * 0.3;
+                    if (p.y > canvas.height + 20) p.y = -20;
+                }
+                requestAnimationFrame(drawParticles);
+            }
+            if (canvas) {
+                window.addEventListener('resize', function() { resizeCanvas();
+                    initParticles(); });
+                resizeCanvas();
+                initParticles();
+                drawParticles();
+            }
+
+            // ============================================================
+            // 浮动表情 & 自定义光标
+            // ============================================================
+            var floatContainer = document.getElementById('floatingContainer');
+
+            function spawnEmoji() {
+                if (!floatContainer) return;
+                var el = document.createElement('div');
+                el.className = 'floating-emoji';
+                el.textContent = '🙄';
+                el.style.top = Math.random() * 30 + '%';
+                el.addEventListener('click', function() { el.remove(); });
+                floatContainer.appendChild(el);
+                setTimeout(function() { el.remove(); }, 13000);
+            }
+            setInterval(spawnEmoji, 4000);
+
+            var cursorEl = document.getElementById('customCursor');
+            if (cursorEl) {
+                document.addEventListener('mousemove', function(e) {
+                    cursorEl.style.left = e.clientX + 'px';
+                    cursorEl.style.top = e.clientY + 'px';
+                });
+            }
+
+            // ============================================================
+            // 事件绑定 & 初始化
+            // ============================================================
+            document.addEventListener('DOMContentLoaded', function() {
+                renderYijingInputs();
+                initTheme();
+                bindYijingCloseBtn();
+                bindTarotCloseBtn();
+
+                // 初始状态：六爻模式，牌阵面板默认隐藏
+                var spreadPanel = document.getElementById('spreadPanel');
+                if (spreadPanel) {
+                    spreadPanel.style.display = 'none';
+                    spreadPanel.classList.remove('open');
+                }
+
+                updateHistoryBadges();
+
+                var closeSpreadBtn = document.getElementById('closeSpreadBtn');
+                if (closeSpreadBtn) closeSpreadBtn.addEventListener('click', closeSpreadPanel);
+
+                var historyCloseBtn = document.getElementById('historyCloseBtn');
+                if (historyCloseBtn) historyCloseBtn.addEventListener('click', closeHistoryPanel);
+
+                var clearHistoryBtn = document.getElementById('clearHistoryBtn');
+                if (clearHistoryBtn) clearHistoryBtn.addEventListener('click', clearHistory);
+
+                var calcBtn = document.getElementById('calcBtn');
+                if (calcBtn) calcBtn.addEventListener('click', showYijingResult);
+
+                var randomBtn = document.getElementById('randomBtn');
+                if (randomBtn) randomBtn.addEventListener('click', randomYijing);
+
+                var historyBtn = document.getElementById('historyBtn');
+                if (historyBtn) historyBtn.addEventListener('click', toggleHistoryPanel);
+
+                var modeYijingBtn = document.getElementById('modeYijingBtn');
+                if (modeYijingBtn) modeYijingBtn.addEventListener('click', function() { switchMode('yijing'); });
+
+                var modeTarotBtn = document.getElementById('modeTarotBtn');
+                if (modeTarotBtn) modeTarotBtn.addEventListener('click', function() { switchMode('tarot'); });
+
+                var drawTarotBtn = document.getElementById('drawTarotBtn');
+                if (drawTarotBtn) drawTarotBtn.addEventListener('click', drawTarotCards);
+
+                var tarotHistoryBtn = document.getElementById('tarotHistoryBtn');
+                if (tarotHistoryBtn) tarotHistoryBtn.addEventListener('click', toggleHistoryPanel);
+
+                var intentBtns = document.querySelectorAll('.intent-btn');
+                for (var i = 0; i < intentBtns.length; i++) {
+                    intentBtns[i].addEventListener('click', function() {
+                        var all = document.querySelectorAll('.intent-btn');
+                        for (var j = 0; j < all.length; j++) { all[j].classList.remove('active'); }
+                        this.classList.add('active');
+                        currentIntent = this.dataset.intent;
+                        var keys = INTENT_GROUPS[currentIntent];
+                        if (keys && keys.length > 0) { currentSpread = keys[0]; }
+                        renderSpreadButtons(currentIntent);
+                        clearTarotResult();
+                        openSpreadPanel();
+                    });
+                }
+
+                renderHistory();
+            });
+        })();
+    </script>
+</body>
+</html>
